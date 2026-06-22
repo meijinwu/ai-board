@@ -19,11 +19,90 @@
 ## 安装与运行
 
 ```bash
+git clone https://github.com/meijinwu/ai-board.git
+cd ai-board
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 ai-board --help
 pytest -q
 ```
+
+## 5 分钟快速开始
+
+下面用仓库自带的 [`examples/sample_idea.md`](examples/sample_idea.md) 跑通一次完整流程。
+
+### 1. 初始化一个 run
+
+```bash
+ai-board init examples/sample_idea.md
+ai-board status
+```
+
+命令会创建类似 `runs/2026-06-22-sample-idea/` 的目录，并生成三类材料：
+
+- `prompts/seats/`：Product、Tech、Risk 三个独立视角的提示词。
+- `prompts/debate/round-01.md`：主持辩论和收敛结论的提示词。
+- `spec.md`、`tasks.md`：需要你和模型共同填写的最终方案与任务清单。
+
+当前 run ID 可以随时查看：
+
+```bash
+cat runs/CURRENT
+```
+
+### 2. 把提示词交给模型
+
+依次把当前 run 下这些文件贴给 Claude、Codex 或其他模型：
+
+```text
+runs/<run-id>/prompts/seats/product.md
+runs/<run-id>/prompts/seats/tech.md
+runs/<run-id>/prompts/seats/risk.md
+runs/<run-id>/prompts/debate/round-01.md
+```
+
+CLI 不会自动调用模型。你需要把各模型的结论整理到当前 run 的 `spec.md` 和 `tasks.md`。如果还需要一轮讨论：
+
+```bash
+ai-board round new
+```
+
+然后使用新生成的 `runs/<run-id>/prompts/debate/round-02.md`。
+
+### 3. 记录决策并拍板
+
+```bash
+ai-board decision add \
+  --decision "第一版做 Chrome 插件，不做 Web SaaS" \
+  --decided-by human \
+  --rationale "7 天内更容易验证核心价值"
+
+ai-board decision list
+ai-board decision finalize --confirm
+```
+
+`decision add` 会自动生成 `D1`、时间戳并写入 `decisions.jsonl`。至少需要一条仍然生效的 `accepted` 决策才能 finalize。
+
+### 4. 导出给 Claude Code / Codex
+
+确认已经检查过 `spec.md` 和 `tasks.md` 后：
+
+```bash
+ai-board export --confirm-content
+ai-board status
+```
+
+最终文件位于：
+
+```text
+runs/<run-id>/export/bundle-claude.md
+runs/<run-id>/export/bundle-codex.md
+runs/<run-id>/export/decisions.md
+```
+
+把对应 bundle 整段贴给 Claude Code 或 Codex 即可开始实现。
+
+完整教程包含决策更正、多 run、`--force` 和常见错误，见 [`docs/USAGE.md`](docs/USAGE.md)。
 
 ## 自动 vs 人工（诚实分工）
 
