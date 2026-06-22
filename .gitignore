@@ -1,0 +1,25 @@
+# 实际运行产出（保留目录占位，忽略内容）
+runs/*
+!runs/.gitkeep
+
+# 密钥与本地环境
+.env
+.env.*
+*.key
+secrets/
+
+# OS / 编辑器
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# 语言相关（CLI 实现后按需保留）
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
